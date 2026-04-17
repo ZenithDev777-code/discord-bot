@@ -1,9 +1,24 @@
 import discord
 from discord.ext import commands
-import os # Sistemden verileri çekmek için gerekli
+import os
+from flask import Flask
+from threading import Thread
 
-# GitHub'a yüklerken burayı boş bırakıyoruz. 
-# Tokeni platformun (Render/Koyeb) ayarlarından (Environment Variables) gireceğiz.
+# --- WEB SUNUCUSU (FLASK) KISMI ---
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot 7/24 Aktif!"
+
+def run():
+    app.run(host='0.0.0.0', port=8080)
+
+def keep_alive():
+    t = Thread(target=run)
+    t.start()
+# ----------------------------------
+
 TOKEN = os.getenv('TOKEN')
 
 JOIN_CHANNEL_ID = 1494775498419474505
@@ -39,8 +54,10 @@ async def on_member_remove(member):
             f"👥 Kalan üye: **{guild.member_count}**"
         )
 
-# Botu çalıştırırken hata almamak için kontrol ekledik
+# Önce web sunucusunu başlatıyoruz, sonra botu
+keep_alive()
+
 if TOKEN:
     bot.run(TOKEN)
 else:
-    print("HATA: TOKEN bulunamadı! Lütfen Environment Variables kısmına TOKEN ekleyin.")
+    print("HATA: TOKEN bulunamadı!")
